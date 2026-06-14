@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안원빈 — 콘텐츠 에디터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1a1714; --paper: #f5f0e8; --warm-mid: #c8bfaf; --rule: #d4cdc0; --sub: #7a7068; --col-width: 720px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: 'Noto Sans KR', sans-serif; font-weight: 300; line-height: 1.7; }
+.masthead { border-bottom: 2px solid var(--ink); padding: 0 40px; }
+.masthead-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 14px; border-bottom: 1px solid var(--rule); }
+.issue-info { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--sub); letter-spacing: 0.08em; text-transform: uppercase; }
+.masthead-nav { display: flex; gap: 24px; }
+.masthead-nav a { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--sub); text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase; }
+.masthead-nav a:hover { color: var(--ink); }
+.masthead-title { text-align: center; padding: 32px 0 20px; }
+.masthead-title h1 { font-family: 'Noto Serif KR', serif; font-size: 64px; font-weight: 300; letter-spacing: 0.15em; line-height: 1; }
+.masthead-title .subtitle { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--sub); letter-spacing: 0.12em; margin-top: 12px; text-transform: uppercase; }
+.lead-section { max-width: var(--col-width); margin: 0 auto; padding: 56px 40px 48px; border-bottom: 1px solid var(--rule); }
+.lead-eyebrow { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin-bottom: 20px; }
+.lead-text { font-family: 'Noto Serif KR', serif; font-size: 26px; font-weight: 300; line-height: 1.65; color: var(--ink); letter-spacing: -0.01em; }
+.lead-bio { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border-top: 1px solid var(--rule); padding-top: 24px; }
+.bio-item { padding: 0 24px 0 0; }
+.bio-item + .bio-item { padding: 0 24px; border-left: 1px solid var(--rule); }
+.bio-item:last-child { padding: 0 0 0 24px; }
+.bio-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin-bottom: 6px; }
+.bio-value { font-size: 13px; color: var(--ink); line-height: 1.7; }
+.bio-value a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.bio-value a:hover { border-bottom-color: var(--ink); }
+.section { max-width: var(--col-width); margin: 0 auto; padding: 48px 40px; border-bottom: 1px solid var(--rule); }
+.section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+.section-title { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 400; letter-spacing: 0.05em; }
+.section-count { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--sub); letter-spacing: 0.06em; }
+.works-grid { display: flex; flex-direction: column; gap: 48px; }
+.work-title-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.work-title { font-family: 'Noto Serif KR', serif; font-size: 17px; font-weight: 400; letter-spacing: 0.03em; }
+.work-count { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--sub); }
+.img-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.img-strip::-webkit-scrollbar { height: 2px; }
+.img-strip::-webkit-scrollbar-track { background: var(--rule); }
+.img-strip::-webkit-scrollbar-thumb { background: var(--warm-mid); }
+.img-strip img { height: 240px; width: auto; flex-shrink: 0; object-fit: cover; scroll-snap-align: start; cursor: pointer; transition: opacity 0.2s; background: var(--rule); }
+.img-strip img:hover { opacity: 0.88; }
+.video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: var(--ink); }
+.video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+.podcast-list { display: flex; flex-direction: column; }
+.podcast-item { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; }
+.podcast-item:last-child { border-bottom: none; }
+.podcast-item:hover .podcast-title { border-bottom-color: var(--ink); }
+.podcast-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--sub); min-width: 24px; flex-shrink: 0; }
+.podcast-info { flex: 1; }
+.podcast-title { font-family: 'Noto Serif KR', serif; font-size: 15px; font-weight: 400; border-bottom: 1px solid transparent; display: inline; transition: border-color 0.15s; }
+.podcast-sub { font-size: 12px; color: var(--sub); margin-top: 3px; }
+.podcast-arrow { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--warm-mid); flex-shrink: 0; }
+.project-item { display: flex; gap: 32px; align-items: flex-start; }
+.project-img { width: 200px; flex-shrink: 0; cursor: pointer; transition: opacity 0.2s; background: var(--rule); }
+.project-img:hover { opacity: 0.88; }
+.project-info { flex: 1; }
+.project-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sub); margin-bottom: 10px; }
+.project-title { font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 400; margin-bottom: 12px; line-height: 1.5; }
+.project-desc { font-size: 13px; color: var(--sub); line-height: 1.75; }
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(26,23,20,0.95); z-index: 1000; align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
+.lightbox-close { position: fixed; top: 20px; right: 24px; font-family: 'Space Mono', monospace; font-size: 13px; color: var(--paper); cursor: pointer; letter-spacing: 0.05em; opacity: 0.6; }
+.lightbox-close:hover { opacity: 1; }
+.footer { border-top: 2px solid var(--ink); padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
+.footer-name { font-family: 'Noto Serif KR', serif; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; }
+.footer-info { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--sub); letter-spacing: 0.06em; text-transform: uppercase; }
+@media (max-width: 600px) {
+  .masthead { padding: 0 20px; }
+  .masthead-title h1 { font-size: 40px; }
+  .lead-section, .section { padding: 40px 20px; }
+  .lead-bio { grid-template-columns: 1fr; gap: 20px; }
+  .bio-item + .bio-item { padding: 20px 0 0; border-left: none; border-top: 1px solid var(--rule); }
+  .bio-item:last-child { padding: 20px 0 0; }
+  .video-grid { grid-template-columns: 1fr; }
+  .project-item { flex-direction: column; }
+  .project-img { width: 100%; }
+  .footer { padding: 20px; flex-direction: column; gap: 8px; text-align: center; }
+  .img-strip img { height: 180px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-top">
+    <div class="issue-info">포트폴리오</div>
+    <nav class="masthead-nav">
+      <a href="#about">소개</a>
+      <a href="#insta">인스타</a>
+      <a href="#cardnews">카드뉴스</a>
+      <a href="#video">영상</a>
+      <a href="#podcast">팟캐스트</a>
+      <a href="#project">진행중</a>
+    </nav>
+  </div>
+  <div class="masthead-title">
+    <h1>안원빈</h1>
+    <p class="subtitle">콘텐츠 에디터 · 기록자 · 자취생</p>
+  </div>
+</header>
+<section class="lead-section" id="about">
+  <div class="lead-eyebrow">에디터 소개</div>
+  <p class="lead-text">의미를 만들기보다 발견하려고 합니다.<br>사람들의 일상 속에 숨어 있는 이야기를 콘텐츠로 기록합니다.</p>
+  <div class="lead-bio">
+    <div class="bio-item">
+      <div class="bio-label">할 수 있는 것</div>
+      <div class="bio-value">카드뉴스 기획 · 제작<br>영상 촬영 · 편집<br>팟캐스트 제작<br>글쓰기 · 카피라이팅</div>
+    </div>
+    <div class="bio-item">
+      <div class="bio-label">채널</div>
+      <div class="bio-value">
+        <a href="https://www.instagram.com/woodang_ro" target="_blank">@woodang_ro</a><br>
+        <a href="https://www.youtube.com/@BEAN-zq9ng" target="_blank">유튜브 BEAN</a><br>
+        <a href="https://www.podbbang.com/channels/1793756" target="_blank">팟빵 우당로</a><br>
+        관악구 낙성대 인근 거주
+      </div>
+    </div>
+    <div class="bio-item">
+      <div class="bio-label">사용 가능한 툴</div>
+      <div class="bio-value">Canva<br>Photoshop (기초)<br>Premiere Pro (기초)</div>
+    </div>
+  </div>
+</section>
+<section class="section" id="insta">
+  <div class="section-header">
+    <h2 class="section-title">인스타 게시글 예시</h2>
+    <span class="section-count">@woodang_ro</span>
+  </div>
+  <div class="works-grid">
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">오른눈</span>
+        <span class="work-count">10 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series1/1.jpg" alt="오른눈 1" loading="lazy">
+        <img src="images/series1/2.jpg" alt="오른눈 2" loading="lazy">
+        <img src="images/series1/3.jpg" alt="오른눈 3" loading="lazy">
+        <img src="images/series1/4.jpg" alt="오른눈 4" loading="lazy">
+        <img src="images/series1/5.jpg" alt="오른눈 5" loading="lazy">
+        <img src="images/series1/6.jpg" alt="오른눈 6" loading="lazy">
+        <img src="images/series1/7.jpg" alt="오른눈 7" loading="lazy">
+        <img src="images/series1/8.jpg" alt="오른눈 8" loading="lazy">
+        <img src="images/series1/9.jpg" alt="오른눈 9" loading="lazy">
+        <img src="images/series1/10.jpg" alt="오른눈 10" loading="lazy">
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">올해는 기쁜 일이 있으려나</span>
+        <span class="work-count">6 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series2/1.jpg" alt="올해는 기쁜 일이 있으려나 1" loading="lazy">
+        <img src="images/series2/2.jpg" alt="올해는 기쁜 일이 있으려나 2" loading="lazy">
+        <img src="images/series2/3.jpg" alt="올해는 기쁜 일이 있으려나 3" loading="lazy">
+        <img src="images/series2/4.jpg" alt="올해는 기쁜 일이 있으려나 4" loading="lazy">
+        <img src="images/series2/5.jpg" alt="올해는 기쁜 일이 있으려나 5" loading="lazy">
+        <img src="images/series2/6.jpg" alt="올해는 기쁜 일이 있으려나 6" loading="lazy">
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">장마의 형태</span>
+        <span class="work-count">9 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series3/1.jpg" alt="장마의 형태 1" loading="lazy">
+        <img src="images/series3/2.jpg" alt="장마의 형태 2" loading="lazy">
+        <img src="images/series3/3.jpg" alt="장마의 형태 3" loading="lazy">
+        <img src="images/series3/4.jpg" alt="장마의 형태 4" loading="lazy">
+        <img src="images/series3/5.jpg" alt="장마의 형태 5" loading="lazy">
+        <img src="images/series3/6.jpg" alt="장마의 형태 6" loading="lazy">
+        <img src="images/series3/7.jpg" alt="장마의 형태 7" loading="lazy">
+        <img src="images/series3/8.jpg" alt="장마의 형태 8" loading="lazy">
+        <img src="images/series3/9.jpg" alt="장마의 형태 9" loading="lazy">
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">흑백인간</span>
+        <span class="work-count">8 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series4/1.jpg" alt="흑백인간 1" loading="lazy">
+        <img src="images/series4/2.jpg" alt="흑백인간 2" loading="lazy">
+        <img src="images/series4/3.jpg" alt="흑백인간 3" loading="lazy">
+        <img src="images/series4/4.jpg" alt="흑백인간 4" loading="lazy">
+        <img src="images/series4/5.jpg" alt="흑백인간 5" loading="lazy">
+        <img src="images/series4/6.jpg" alt="흑백인간 6" loading="lazy">
+        <img src="images/series4/7.jpg" alt="흑백인간 7" loading="lazy">
+        <img src="images/series4/8.jpg" alt="흑백인간 8" loading="lazy">
+      </div>
+    </div>
+
+  </div>
+</section>
+<section class="section" id="cardnews">
+  <div class="section-header">
+    <h2 class="section-title">카드뉴스 작업</h2>
+    <span class="section-count">2 SERIES</span>
+  </div>
+  <div class="works-grid">
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">단편소설</span>
+        <span class="work-count">8 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series5/1.jpg" alt="단편소설 1" loading="lazy">
+        <img src="images/series5/2.jpg" alt="단편소설 2" loading="lazy">
+        <img src="images/series5/3.jpg" alt="단편소설 3" loading="lazy">
+        <img src="images/series5/4.jpg" alt="단편소설 4" loading="lazy">
+        <img src="images/series5/5.jpg" alt="단편소설 5" loading="lazy">
+        <img src="images/series5/6.jpg" alt="단편소설 6" loading="lazy">
+        <img src="images/series5/7.jpg" alt="단편소설 7" loading="lazy">
+        <img src="images/series5/8.jpg" alt="단편소설 8" loading="lazy">
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-title-row">
+        <span class="work-title">매거진 작업</span>
+        <span class="work-count">5 CARDS</span>
+      </div>
+      <div class="img-strip">
+        <img src="images/series6/1.jpg" alt="매거진 작업 1" loading="lazy">
+        <img src="images/series6/2.jpg" alt="매거진 작업 2" loading="lazy">
+        <img src="images/series6/3.jpg" alt="매거진 작업 3" loading="lazy">
+        <img src="images/series6/4.jpg" alt="매거진 작업 4" loading="lazy">
+        <img src="images/series6/5.jpg" alt="매거진 작업 5" loading="lazy">
+      </div>
+    </div>
+
+  </div>
+</section>
+<section class="section" id="video">
+  <div class="section-header">
+    <h2 class="section-title">영상</h2>
+    <span class="section-count">2 VIDEOS</span>
+  </div>
+  <div class="video-grid">
+    <div class="video-wrap"><iframe src="https://www.youtube.com/embed/O-c5wxwpWKc" allowfullscreen loading="lazy"></iframe></div>
+    <div class="video-wrap"><iframe src="https://www.youtube.com/embed/44BUlVw96fA" allowfullscreen loading="lazy"></iframe></div>
+  </div>
+</section>
+<section class="section" id="podcast">
+  <div class="section-header">
+    <h2 class="section-title">팟캐스트</h2>
+    <span class="section-count">우당로의 기록</span>
+  </div>
+  <div class="podcast-list">
+    <a class="podcast-item" href="https://www.podbbang.com/channels/1793756/episodes/25235084" target="_blank" rel="noopener">
+      <span class="podcast-num">04</span>
+      <div class="podcast-info"><div class="podcast-title">오늘이라고 부르기로 했다</div><div class="podcast-sub">우당로의 네번째 기록</div></div>
+      <span class="podcast-arrow">→</span>
+    </a>
+    <a class="podcast-item" href="https://www.podbbang.com/channels/1793756/episodes/25221565" target="_blank" rel="noopener">
+      <span class="podcast-num">03</span>
+      <div class="podcast-info"><div class="podcast-title">아직, 잘 모르겠습니다</div><div class="podcast-sub">우당로의 세번째 기록</div></div>
+      <span class="podcast-arrow">→</span>
+    </a>
+  </div>
+</section>
+<section class="section" id="project">
+  <div class="section-header">
+    <h2 class="section-title">진행중인 프로젝트</h2>
+    <span class="section-count">ON GOING</span>
+  </div>
+  <div class="project-item">
+    <img class="project-img" src="images/series7/1.png" alt="해방일기" loading="lazy">
+    <div class="project-info">
+      <div class="project-label">협업 · 춘천시중독관리통합지원센터</div>
+      <div class="project-title">해방일기</div>
+      <div class="project-desc">알코올 중독을 겪은 사람들의 이야기를 인터뷰 형식으로 담아내는 기록 프로젝트.</div>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="footer-name">안원빈</div>
+  <div class="footer-info">콘텐츠 에디터 포트폴리오</div>
+</footer>
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-close" id="lightbox-close">닫기 ✕</div>
+  <img id="lightbox-img" src="" alt="">
+</div>
+<script>
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxClose = document.getElementById('lightbox-close');
+document.querySelectorAll('.img-strip img, .project-img').forEach(img => {
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.src; lightboxImg.alt = img.alt;
+    lightbox.classList.add('active'); document.body.style.overflow = 'hidden';
+  });
+});
+function closeLightbox() { lightbox.classList.remove('active'); document.body.style.overflow = ''; lightboxImg.src = ''; }
+lightbox.addEventListener('click', closeLightbox);
+lightboxClose.addEventListener('click', closeLightbox);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
